@@ -1,3 +1,4 @@
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/_Ed4CWId)
 # CacheSim
 CacheSim is a trace-base cycle-accurate simulator for cache-coherent interconnect architectures. CacheSim enables the user to build reconfigurable simulation infrastructure for multi-core processor chip with a high degree of flexibility of controlling system's configuration parameters such as cache organization, coherence protocol models, and interconnect bus architecture as well as bus arbitration policies. CacheSim is implemented in C++ using object-oriented programming concepts to support a modular, expansible, configurable, and integrable design.
 
