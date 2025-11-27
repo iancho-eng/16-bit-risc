@@ -1,3 +1,4 @@
-total number of requests is 1025
-total number of hits is     959
-total number of misses is   66
+Execution time: 
+total number of requests: 
+total number of hits:     
+total number of misses:   0
