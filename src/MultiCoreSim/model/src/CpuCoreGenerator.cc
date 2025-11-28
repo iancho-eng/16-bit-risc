@@ -217,5 +217,7 @@ namespace ns3 {
     void CpuCoreGenerator::Step(Ptr<CpuCoreGenerator> cpuCoreGenerator) {
         cpuCoreGenerator->ProcessTxBuf();
         cpuCoreGenerator->ProcessRxBuf();
+
+        printf("So you do run... \n");
     }
 }
