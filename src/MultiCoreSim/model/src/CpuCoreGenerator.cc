@@ -18,7 +18,7 @@ namespace ns3 {
     }
 
     // The only constructor
-    CpuCoreGenerator::CpuCoreGenerator(CpuFIFO* associatedCpuFIFO) {
+    CpuCoreGenerator::CpuCoreGenerator(CpuFIFO* associatedCpuFIFO): m_lsq(8, &m_rob0),m_rob(16,1)  {
         // default
         m_coreId         = 1;
         m_cpuCycle       = 1;
