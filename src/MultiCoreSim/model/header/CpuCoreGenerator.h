@@ -14,6 +14,8 @@
 #include "IdGenerator.h"
 #include "MemTemplate.h"
 #include "Logger.h"
+#include "Rob.h"
+#include "Lsq.h"
 #include <string>
 #include <iostream>
 #include <fstream>
@@ -60,7 +62,15 @@ namespace ns3 {
     std::ofstream m_ctrlsTrace;
 
      // A pointer to CPU Interface FIFO
-     CpuFIFO* m_cpuFIFO;
+    CpuFIFO* m_cpuFIFO;
+    
+    Rob m_rob;
+    Lsq m_lsq;
+
+    // state for the “current” trace line
+    int              m_remainingComputes;
+    CpuFIFO::ReqMsg  m_memReqForLine;
+    bool             m_hasMemReqForLine;
 
     // Cpu request done flag
     bool m_cpuReqDone;
