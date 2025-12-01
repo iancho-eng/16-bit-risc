@@ -1,9 +1,3 @@
-//#include "../header/ROB.h"
-
-//#include "ns3/ptr.h"
-//#include "ns3/object.h"
-//#include "ns3/core-module.h"
-
 #include <vector>
 #include "../header/ROB.h"
 
@@ -25,7 +19,9 @@ namespace ns3 {
 
   // Returns ROB index or -1 on failure
   int ROB::allocate(const CpuFIFO::ReqMsg &req) {
-    if (!canAccept()) return -1;
+    if (!canAccept()){
+      return -1;
+    } 
 
     Entry &e = m_entries[tail];
     e.req   = req;
