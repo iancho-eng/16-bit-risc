@@ -5,23 +5,36 @@
 #include "ns3/object.h"
 #include "ns3/core-module.h"
 
-namespace ns3{
+#include "MemTemplate.h"
 
+namespace ns3{
 
     class ROB{
     private:
         int MAX_ENTRIES;
         int num_entries;
         int IPC;
+        int head;
+        int tail;
 
-        // void step();
-        // void canAccept();
-        // void allocate();
-        // void retire();
-        // void commit();
+        struct Entry {
+            CpuFIFO::ReqMsg req;
+            bool valid;
+        };
 
+        void retire();
+        
     public:
-        ROB();
+
+        ROB(int maxEntries, int IPC);
+
+        std::vector<Entry> m_entries;
+
+        void commit(int robIndex);
+        bool empty();
+        void step();
+        bool canAccept();
+        int allocate(const CpuFIFO::ReqMsg &req);
         
     };
 

@@ -24,7 +24,8 @@
 
 #include <vector>
 #include "MemTemplate.h"
-#include "Rob.h"
+#include "../header/LSQ.h"
+#include "../header/ROB.h"
 
 namespace ns3 {
 
@@ -41,7 +42,7 @@ public:
     bool   valid;
   };
 
-  Lsq(int maxEntries, Rob *rob)
+  Lsq(int maxEntries, ROB *rob)
     : m_maxEntries(maxEntries),
       m_head(0),
       m_tail(0),
@@ -158,7 +159,7 @@ private:
   int m_tail;
   int m_numEntries;
   std::vector<Entry> m_entries;
-  Rob *m_rob;
+  ROB *m_rob;
 };
 
 } 

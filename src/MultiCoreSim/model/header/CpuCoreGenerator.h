@@ -14,8 +14,8 @@
 #include "IdGenerator.h"
 #include "MemTemplate.h"
 #include "Logger.h"
-#include "Rob.h"
-#include "Lsq.h"
+#include "ROB.h"
+#include "LSQ.h"
 #include <string>
 #include <iostream>
 #include <fstream>
@@ -64,8 +64,8 @@ namespace ns3 {
      // A pointer to CPU Interface FIFO
     CpuFIFO* m_cpuFIFO;
     
-    Rob m_rob;
-    Lsq m_lsq;
+    ROB m_rob;
+    LSQ m_lsq;
 
     // state for the “current” trace line
     int              m_remainingComputes;

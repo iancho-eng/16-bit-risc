@@ -4,53 +4,37 @@
 //#include "ns3/object.h"
 //#include "ns3/core-module.h"
 
-
-    // // The only constructor
-    // ROB::ROB() {
-    //     // default
-    //     MAX_ENTRIES = 1;
-    //     num_entries = 1;
-    //     IPC = 1;
-        
-    // }
-
 #include <vector>
-#include "MemTemplate.h"
+#include "../header/ROB.h"
 
 namespace ns3 {
 
-class Rob {
-public:
-  struct Entry {
-    CpuFIFO::ReqMsg req;
-    bool valid;
-  };
+  ROB::ROB(int maxEntries, int ipc)
+  {
+      MAX_ENTRIES = maxEntries;
+      IPC = ipc;
+      head = 0;
+      tail = 0;
+      num_entries = 0;
+  }
 
-  Rob(int maxEntries, int ipc)
-    : m_maxEntries(maxEntries),
-      m_ipc(ipc),
-      m_head(0),
-      m_tail(0),
-      m_numEntries(0),
-      m_entries(maxEntries)
-  {}
-
-  bool canAccept() const {
-    return m_numEntries < m_maxEntries;
+  bool ROB::canAccept()
+  {
+    return num_entries < MAX_ENTRIES;
   }
 
   // Returns ROB index or -1 on failure
-  int allocate(const CpuFIFO::ReqMsg &req) {
+  int ROB::allocate(const CpuFIFO::ReqMsg &req) {
     if (!canAccept()) return -1;
 
-    Entry &e = m_entries[m_tail];
+    Entry &e = m_entries[tail];
     e.req   = req;
     e.valid = true;
 
-    int allocatedIndex = m_tail;
+    int allocatedIndex = tail;
 
-    m_tail = (m_tail + 1) % m_maxEntries;
-    m_numEntries++;
+    tail = (tail + 1) % MAX_ENTRIES;
+    num_entries++;
 
     // Compute instructions commit immediately (ready = 1)
     if (req.type == CpuFIFO::REQTYPE::COMPUTE) {
@@ -60,25 +44,25 @@ public:
     return allocatedIndex;
   }
 
-  void commit(int robIndex) {
+  void ROB::commit(int robIndex) {
     // Mark as ready (1 = true)
     m_entries[robIndex].req.ready = 1;
   }
 
-  void step() {
+  void ROB::step() {
     retire();
   }
 
-  bool empty() const {
-    return m_numEntries == 0;
+  bool ROB::empty()
+  {
+    return num_entries == 0;
   }
 
-private:
-  void retire() {
+  void ROB::retire() {
     int retired = 0;
 
-    while (retired < m_ipc && m_numEntries > 0) {
-      Entry &headEntry = m_entries[m_head];
+    while (retired < IPC && num_entries > 0) {
+      Entry &headEntry = m_entries[head];
 
       // Stop as soon as head isn’t ready or not valid
       if (!headEntry.valid || headEntry.req.ready == 0) {
@@ -88,18 +72,10 @@ private:
       // Retire 
       headEntry.valid = false;
       retired++;
-      m_numEntries--;
-      m_head = (m_head + 1) % m_maxEntries;
+      num_entries--;
+      head = (head + 1) % MAX_ENTRIES;
     }
   }
-
-  int m_maxEntries;
-  int m_ipc;
-  int m_head;
-  int m_tail;
-  int m_numEntries;
-  std::vector<Entry> m_entries;
-};
 
 } 
 
