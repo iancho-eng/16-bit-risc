@@ -12,16 +12,31 @@ namespace ns3
     private:
         int MAX_ENTRIES;
         int num_entries;
+        struct Entry {
+            CpuFIFO::ReqMsg req;
+            int    robIndex;
+            bool   isLoad;
+            bool   isStore;
+            bool   sentToCache;
+            bool   needsMem;   // true if load still must go to memory
+            bool   done;       // finished (response or forwarding)
+            bool   valid;
+        };
+        
+        void retire();
 
     public:
-        LSQ();
+        LSQ(int maxEntries, ROB *rob);
 
+        std::vector<Entry> m_entries;
         void step();
-        // void canAccept();
-        // void allocate();
-        // void retire();
-        // void ldFwd();
-        // void commit();
+        bool canAccept();
+        int allocate(const CpuFIFO::ReqMsg &req, int robIndex);
+        void loadFwd(int loadIndex);
+        void pushToCache(CpuFIFO *cpuFifo, uint64_t cpuCycle);
+        void rxFromCache(CpuFIFO *cpuFifo);
+        void step(CpuFIFO *cpuFifo, uint64_t cpuCycle);
+        bool empty();
     };
 
 }
