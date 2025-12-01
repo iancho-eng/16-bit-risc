@@ -1,21 +1,23 @@
 #include <vector>
-#include "MemTemplate.h"
+#include "../header/MemTemplate.h"
 #include "../header/LSQ.h"
 #include "../header/ROB.h"
 
 namespace ns3 {
 
-  LSQ::Lsq(int maxEntries, ROB *ROB)
-      m_maxEntries = maxEntries;
-      m_head = 0;
-      m_tail = 0;
-      m_numEntries = 0;
-      m_entries = maxEntries;
-      m_rob = rob;
-  {}
+  LSQ::LSQ(int maxEntries, ROB *rob)
+  {
+      MAX_ENTRIES = maxEntries;
+      head = 0;
+      tail = 0;
+      num_entries = 0;
+      entries = maxEntries;
+      m_ROB = rob;
+  }
 
-  bool LSQ::canAccept() const {
-    return m_numEntries < m_maxEntries;
+  bool LSQ::canAccept()
+  {
+    return num_entries< MAX_ENTRIES;
   }
 
   // Returns LSQ index or -1 on failure
@@ -24,7 +26,7 @@ namespace ns3 {
       return -1;
     } 
 
-    Entry &e   = m_entries[m_tail];
+    Entry &e   = m_entries[tail];
     e.req      = req;
     e.robIndex = robIndex;
     e.isLoad   = (req.type == CpuFIFO::REQTYPE::READ);
@@ -34,14 +36,14 @@ namespace ns3 {
     e.valid       = true;
     e.needsMem    = e.isLoad; // loads need memory by default
 
-    int allocatedIndex = m_tail;
+    int allocatedIndex = tail;
 
-    m_tail = (m_tail + 1) % m_maxEntries;
-    m_numEntries++;
+    tail = (tail + 1) % MAX_ENTRIES;
+    num_entries++;
 
     // Stores commit immediately
     if (e.isStore) {
-      m_rob->commit(robIndex);
+      m_ROB->commit(robIndex);
       // You may or may not want to send the store to memory;
       // keep it simple first.
       e.done = true;  // simplest assumption: store done here
@@ -58,7 +60,7 @@ namespace ns3 {
     }
     uint64_t addr = loadEntry.req.addr;
 
-    for (int i = 0; i < m_maxEntries; ++i) {
+    for (int i = 0; i < MAX_ENTRIES; ++i) {
       Entry &e = m_entries[i];
       if (!e.valid || !e.isStore){
         continue;
@@ -73,13 +75,13 @@ namespace ns3 {
       // Forwarding hit
       loadEntry.needsMem = false;
       loadEntry.done     = true;
-      m_rob->commit(loadEntry.robIndex);
+      m_ROB->commit(loadEntry.robIndex);
       break;
     }
   }
 
   void LSQ::pushToCache(CpuFIFO *cpuFifo, uint64_t cpuCycle) {
-    for (int count = 0, idx = m_head; count < m_numEntries; ++count) {
+    for (int count = 0, idx = head; count < num_entries; ++count) {
       Entry &e = m_entries[idx];
       if (e.valid && e.needsMem && !e.sentToCache) {
         if (!cpuFifo->m_txFIFO.IsFull()) {
@@ -90,7 +92,7 @@ namespace ns3 {
         }
         break;
       }
-      idx = (idx + 1) % m_maxEntries;
+      idx = (idx + 1) % MAX_ENTRIES;
     }
   }
 
@@ -101,7 +103,7 @@ namespace ns3 {
       cpuFifo->m_rxFIFO.PopElement();
 
       // Find LSQ entry with same msgId
-      for (int i = 0; i < m_maxEntries; ++i) {
+      for (int i = 0; i < MAX_ENTRIES; ++i) {
         Entry &e = m_entries[i];
         if (!e.valid){
           continue;
@@ -111,7 +113,7 @@ namespace ns3 {
         }
 
         if (e.isLoad) {
-          m_rob->commit(e.robIndex);
+          m_ROB->commit(e.robIndex);
         }
 
         e.done = true;
@@ -126,6 +128,6 @@ namespace ns3 {
   }
 
   bool LSQ::empty() {
-    return m_numEntries == 0; 
+    return num_entries == 0; 
   }
 } 

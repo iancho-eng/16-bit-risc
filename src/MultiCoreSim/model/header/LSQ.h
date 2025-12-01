@@ -10,8 +10,15 @@ namespace ns3
 
     class LSQ{
     private:
+
         int MAX_ENTRIES;
         int num_entries;
+        int head;
+        int tail;
+        int entries;
+
+        ROB *m_ROB;
+
         struct Entry {
             CpuFIFO::ReqMsg req;
             int    robIndex;

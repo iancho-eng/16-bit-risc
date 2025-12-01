@@ -35,7 +35,6 @@ namespace ns3{
         void step();
         bool canAccept();
         int allocate(const CpuFIFO::ReqMsg &req);
-        void retire();
     };
 
 }
