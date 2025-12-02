@@ -64,8 +64,8 @@ namespace ns3 {
      // A pointer to CPU Interface FIFO
     CpuFIFO* m_cpuFIFO;
     
-    ROB m_ROB;
-    LSQ m_LSQ;
+    ROB m_rob;
+    LSQ m_lsq;
 
     // state for the “current” trace line
     int              m_remainingComputes;
