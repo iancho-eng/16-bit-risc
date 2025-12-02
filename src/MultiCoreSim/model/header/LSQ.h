@@ -4,6 +4,7 @@
 #include "ns3/ptr.h"
 #include "ns3/object.h"
 #include "ns3/core-module.h"
+#include "ROB.h"
 
 namespace ns3
 {

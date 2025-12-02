@@ -18,7 +18,7 @@ namespace ns3 {
     }
 
     // The only constructor
-    CpuCoreGenerator::CpuCoreGenerator(CpuFIFO* associatedCpuFIFO): m_lsq(8, &m_rob0),m_rob(16,1)  {
+    CpuCoreGenerator::CpuCoreGenerator(CpuFIFO* associatedCpuFIFO): m_LSQ(8, &m_ROB),m_ROB(16,1)  {
         // default
         m_coreId         = 1;
         m_cpuCycle       = 1;
@@ -217,7 +217,5 @@ namespace ns3 {
     void CpuCoreGenerator::Step(Ptr<CpuCoreGenerator> cpuCoreGenerator) {
         cpuCoreGenerator->ProcessTxBuf();
         cpuCoreGenerator->ProcessRxBuf();
-
-        printf("So you do run... \n");
     }
 }
