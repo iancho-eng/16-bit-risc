@@ -13,6 +13,7 @@ namespace ns3 {
       num_entries = 0;
       entries = maxEntries;
       m_ROB = rob;
+      m_entries.resize(maxEntries);  // initialize vector with proper size
   }
 
   bool LSQ::canAccept()
@@ -41,13 +42,11 @@ namespace ns3 {
     tail = (tail + 1) % MAX_ENTRIES;
     num_entries++;
 
-    // Stores commit immediately
+    // Stores commit immediately (not waiting for data)
+    // but still need to go to memory
     if (e.isStore) {
       m_ROB->commit(robIndex);
-      // You may or may not want to send the store to memory;
-      // keep it simple first.
-      e.done = true;  // simplest assumption: store done here
-      e.needsMem = false;
+      e.needsMem = true;  // stores need to go to cache
     }
 
     return allocatedIndex;
@@ -81,6 +80,13 @@ namespace ns3 {
   }
 
   void LSQ::pushToCache(CpuFIFO *cpuFifo, uint64_t cpuCycle) {
+    // debugging
+    static bool debug_once = true;
+    if (debug_once && num_entries > 0) {
+      std::cout << "LSQ pushToCache called at cycle " << cpuCycle << ", num_entries=" << num_entries << std::endl;
+      debug_once = false;
+    }
+    
     for (int count = 0, idx = head; count < num_entries; ++count) {
       Entry &e = m_entries[idx];
       if (e.valid && e.needsMem && !e.sentToCache) {
@@ -89,6 +95,19 @@ namespace ns3 {
           msg.fifoInserionCycle = cpuCycle;
           cpuFifo->m_txFIFO.InsertElement(msg);
           e.sentToCache = true;
+          
+          // debugging
+          static int push_count = 0;
+          push_count++;
+          if (push_count <= 10) {
+            std::cout << "LSQ pushed request " << msg.msgId << " to cache at cycle " << cpuCycle << std::endl;
+          }
+        } else {
+          static int fifo_full_count = 0;
+          if (fifo_full_count < 5) {
+            std::cout << "CPU txFIFO is full at cycle " << cpuCycle << std::endl;
+            fifo_full_count++;
+          }
         }
         break;
       }
@@ -102,6 +121,13 @@ namespace ns3 {
       CpuFIFO::RespMsg resp = cpuFifo->m_rxFIFO.GetFrontElement();
       cpuFifo->m_rxFIFO.PopElement();
 
+      static int rx_count = 0;
+      rx_count++;
+      // debugging
+      if (rx_count <= 10) {
+        std::cout << "LSQ received response msgId=" << resp.msgId << std::endl;
+      }
+
       // Find LSQ entry with same msgId
       for (int i = 0; i < MAX_ENTRIES; ++i) {
         Entry &e = m_entries[i];
@@ -112,11 +138,14 @@ namespace ns3 {
           continue;
         }
 
+        // commit loads when data comes back
+        // stores already committed, just mark done
         if (e.isLoad) {
           m_ROB->commit(e.robIndex);
         }
 
         e.done = true;
+        e.needsMem = false;
         break;
       }
     }
@@ -125,9 +154,28 @@ namespace ns3 {
   void LSQ::step(CpuFIFO *cpuFifo, uint64_t cpuCycle) {
     pushToCache(cpuFifo, cpuCycle);
     rxFromCache(cpuFifo);
+    retire();
   }
 
   bool LSQ::empty() {
     return num_entries == 0; 
+  }
+
+  void LSQ::retire() {
+    // remove entries that are done (from head of the queue)
+    while (num_entries > 0) {
+      Entry &headEntry = m_entries[head];
+      
+      // stores: remove when done (data written to cache)
+      // loads: remove when done (data received or forwarded)
+      if (!headEntry.valid || !headEntry.done) {
+        break;  // stop at first entry that is not done
+      }
+      
+      // remove the entry
+      headEntry.valid = false;
+      num_entries--;
+      head = (head + 1) % MAX_ENTRIES;
+    }
   }
 } 

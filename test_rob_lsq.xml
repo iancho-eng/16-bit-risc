@@ -1,0 +1,75 @@
+<!--Simple test configuration for ROB/LSQ project-->
+<MCoreSimProject 
+	numberOfRuns="1" 
+	totalTimeInSeconds="1" 
+	RunTillEnd="1" 
+	busClkNanoSec="1" 
+	nCores="1" 
+	cpuFIFOSize="16" 
+	busFIFOSize="50" 
+	Cache2Cache="0" 
+	CohProtocol="MSI"
+	OutOfOrderStages="8">
+  
+  <InterConnect>
+    <L1BusCnfg
+    	busClkNanoSec="1"
+    	busClkSkew="0" 
+    	BusArch="split"
+    	BusArb="RR" 
+    	ReqBusArb="RR"
+    	RespBusArb="RR"
+    	ReqBusLat="2"
+    	RespBusLat="5"
+    	WrkConserv="1">
+    </L1BusCnfg>
+  </InterConnect>
+  
+  <privateCaches>
+    <privateCache 
+    	cacheId="0" 
+    	cpuClkNanoSec="1" 
+    	cpuClkSkew="0" 
+    	ctrlClkNanoSec="1" 
+    	ctrlClkSkew="0"  
+    	NPendReq="8"
+    	reqWbRatio= "1" 
+    	ReplcPolc= "RANDOM"
+    	blockSize="64" 
+    	cacheSize="8192" 
+    	mapping="0" 
+    	nways="2"
+		dataAccessLatency="1">
+    </privateCache>
+  </privateCaches>
+  
+  <sharedCaches>
+    <sharedCache 
+    	cacheId="10" 
+    	cpuClkMHz="1" 
+    	cpuClkSkew="0" 
+    	ctrlClkMHz="1" 
+    	ctrlClkSkew="0" 
+    	NPendReq="100"
+    	ReplcPolc= "LRU"
+    	blockSize="64" 
+    	cacheSize="32768" 
+    	mapping="1" 
+    	nways="2"
+    	CachePreLoad="0"
+		dataAccessLatency="10">
+    </sharedCache>
+  </sharedCaches>
+  
+  <DRAMCnfg
+  	dramSimEnable="0"
+  	dramClkNanoSec="1"
+  	dramClkSkew="0"
+  	dramLatency="100">
+  </DRAMCnfg>
+  
+  <CpuCoresSim>
+    <Cpu coreId="0" bmTraceFileName="trace_C0.trc"/>
+  </CpuCoresSim>
+  
+</MCoreSimProject>

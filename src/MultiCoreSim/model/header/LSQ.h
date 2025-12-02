@@ -8,6 +8,8 @@
 
 namespace ns3
 {
+    // forward declaration
+    class ROB;
 
     class LSQ{
     private:
@@ -37,7 +39,7 @@ namespace ns3
         LSQ(int maxEntries, ROB *rob);
 
         std::vector<Entry> m_entries;
-        void step();
+        // void step();
         bool canAccept();
         int allocate(const CpuFIFO::ReqMsg &req, int robIndex);
         void loadFwd(int loadIndex);

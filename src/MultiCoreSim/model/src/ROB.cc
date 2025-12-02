@@ -1,4 +1,5 @@
 #include <vector>
+#include <iostream>
 #include "../header/ROB.h"
 
 namespace ns3 {
@@ -10,6 +11,7 @@ namespace ns3 {
       head = 0;
       tail = 0;
       num_entries = 0;
+      m_entries.resize(maxEntries);
   }
 
   bool ROB::canAccept()
@@ -17,7 +19,6 @@ namespace ns3 {
     return num_entries < MAX_ENTRIES;
   }
 
-  // Returns ROB index or -1 on failure
   int ROB::allocate(const CpuFIFO::ReqMsg &req) {
     if (!canAccept()){
       return -1;
@@ -32,7 +33,6 @@ namespace ns3 {
     tail = (tail + 1) % MAX_ENTRIES;
     num_entries++;
 
-    // Compute instructions commit immediately (ready = 1)
     if (req.type == CpuFIFO::REQTYPE::COMPUTE) {
       commit(allocatedIndex);
     }
@@ -41,7 +41,6 @@ namespace ns3 {
   }
 
   void ROB::commit(int robIndex) {
-    // Mark as ready (1 = true)
     m_entries[robIndex].req.ready = 1;
   }
 
@@ -60,18 +59,24 @@ namespace ns3 {
     while (retired < IPC && num_entries > 0) {
       Entry &headEntry = m_entries[head];
 
-      // Stop as soon as head isn’t ready or not valid
       if (!headEntry.valid || headEntry.req.ready == 0) {
         break;
       }
 
-      // Retire 
       headEntry.valid = false;
       retired++;
       num_entries--;
       head = (head + 1) % MAX_ENTRIES;
     }
+    
+    // for debugging
+    static int retire_count = 0;
+    if (retired > 0) {
+      retire_count += retired;
+      if (retire_count % 100 == 0) {
+        std::cout << "ROB retired " << retire_count << " total instructions, current entries=" << num_entries << std::endl;
+      }
+    }
   }
 
 } 
-

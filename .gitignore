@@ -1,1 +1,17 @@
 build/
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Build artifacts
+.lock-waf*
+.waf*/
+*.o
+*.so
+
+# Backup files
+*.backup
+
+# Build directory
+build/
